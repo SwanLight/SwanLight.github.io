@@ -1,0 +1,41 @@
+media:
+  input: uploads
+  output: /uploads
+  rename: random
+content:
+  - name: stories
+    label: 文章
+    type: collection
+    path: _data/stories
+    format: json
+    filename: '{id}.json'
+    view:
+      fields: [title, section, date]
+      primary: title
+      sort: [date, title]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: id, type: uuid, hidden: true }
+      - { name: title, label: 标题, type: string, required: true }
+      - name: section
+        label: 星球
+        type: select
+        default: journal
+        required: true
+        options:
+          values:
+            - { value: research, label: Research }
+            - { value: projects, label: Projects }
+            - { value: art, label: Art & Design }
+            - { value: journal, label: Notes }
+            - { value: photography, label: Photography }
+            - { value: about, label: About }
+      - name: html
+        label: 正文
+        description: 保存即公开发布。上传的媒体会写入公开仓库。
+        type: rich-text
+        required: true
+        options:
+          format: html
+          switcher: false
+      - { name: date, label: 日期, type: date, required: true, options: { format: yyyy-MM-dd } }

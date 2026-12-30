@@ -11,3 +11,8 @@
 .story pre,.story code{background:#eee8f4;white-space:pre-wrap}
 .story pre{padding:16px}
 .reading .subpage-hero,.reading .empty-note{display:none}
+.story table{border-collapse:collapse;width:100%;table-layout:fixed}
+.story td,.story th{border:1px solid #cfc1de;padding:8px;vertical-align:top}
+.story th{background:#eee8f4}
+.story figure{margin:1em 0}
+.story figcaption{font-size:.85em;color:#645573}

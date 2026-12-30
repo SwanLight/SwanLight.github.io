@@ -1,0 +1,12 @@
+theme: null
+timezone: Asia/Shanghai
+exclude:
+  - studio
+  - studio.mjs
+  - node_modules
+  - tools
+  - docs
+  - tests
+  - server.mjs
+  - 打开写作台.command
+  - 写作指南.md
