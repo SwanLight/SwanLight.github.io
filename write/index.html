@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SWAN Studio</title>
+<link rel="stylesheet" href="/write/quill.snow.css"><link rel="stylesheet" href="/posts.css"><link rel="stylesheet" href="/write/editor.css">
+<aside><h2><img src="/assets/swan-mark-purple.svg" width="36"> SWAN 写作台</h2><a href="https://swanlight.github.io/" target="_blank" rel="noreferrer">查看公开主页 ↗</a>
+<button id="new">＋ 新文章</button><input id="search" placeholder="搜索标题" type="search">
+<nav><button id="local" aria-pressed="true">草稿</button><button id="online">已发布</button></nav>
+<section id="list"></section>
+<div class="transfer"><button id="import">导入草稿</button><button id="export">导出草稿</button></div>
+<input id="file" type="file" accept=".json" hidden>
+<button id="account">连接 GitHub</button></aside>
+<main><header><span id="status" role="status">仅在本机保存</span><button id="preview">预览</button><button id="publish">发布</button></header>
+<section id="paper"><select id="section" aria-label="栏目"><option value="research">Research</option><option value="projects">Projects</option><option value="art">Art &amp; Design</option><option value="journal" selected>Notes</option><option value="photography">Photography</option><option value="about">About</option></select>
+<input id="title" placeholder="文章标题" maxlength="140"><div id="editor"></div>
+<footer><span id="count"></span><button id="remove" hidden>下线文章</button><button id="delete">删除本地草稿</button></footer></section>
+<section id="view" hidden></section></main>
+<dialog><form id="login"><h2>连接 SwanLight</h2>
+<p>首次发布时，<a href="https://github.com/settings/personal-access-tokens/new?name=SWAN%20Studio&amp;contents=write" target="_blank" rel="noreferrer">在 GitHub 创建专用令牌 ↗</a>。只选 SwanLight.github.io，设置 Contents 为 Read and write。</p>
+<input readonly autocomplete="username" value="SwanLight" aria-label="账号">
+<input id="key" type="password" autocomplete="current-password" placeholder="粘贴令牌或使用密码管理器" required>
+<p>仅向 GitHub 验证。本页关闭或刷新后需要重新连接。</p><p id="error"></p>
+<button type="button" id="cancel">取消</button> <button id="connect">连接</button></form></dialog>
+<script src="/vendor/purify.min.js"></script><script src="/write/quill.js"></script><script type="module" src="/write/editor.js"></script></html>

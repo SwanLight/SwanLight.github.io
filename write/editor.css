@@ -1,0 +1,20 @@
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:255px 1fr;background:#faf9fc;color:#392c47;font:15px/1.6 system-ui}aside{padding:26px 18px;background:#eee9f5;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;gap:14px}h2,header,nav,footer{display:flex;gap:10px;align-items:center}h2{font-size:21px;margin:0 0 14px}button,input,select{border:0;background:transparent;color:inherit;font:inherit;padding:9px 13px;border-radius:10px;cursor:pointer}input{cursor:text;min-width:0;width:100%}button:hover,button[aria-pressed=true],#search,#key{background:#ffffffad}#new,#publish,#connect{color:white;background:#684990;font-weight:500}#list{overflow:auto;flex:1}#list button{width:100%;text-align:left;overflow-wrap:anywhere}small{display:block;color:#796e86}main{min-width:0}header{height:76px;justify-content:flex-end;padding:0 5%;border-bottom:1px solid #ece8f2}#status,footer,nav{font-size:13px;color:#766584}#status{margin-right:auto}#paper,#view{max-width:880px;margin:32px auto;background:white;border-radius:22px;padding:5%;box-shadow:0 8px 40px #34204408}#section{background:#f3eff8;font-size:14px}#title{font-size:32px;font-weight:600;margin:14px 0;padding-left:0}#editor,.ql-toolbar.ql-snow{border:none}.ql-toolbar.ql-snow{padding:10px 0;border-block:1px solid #efeaf4;position:sticky;top:0;z-index:2;background:white}.ql-editor{font:17px/1.85 system-ui;min-height:42vh;padding:24px 0}.ql-editor.ql-blank:before{left:0;font-style:normal;color:#a499b0}.ql-editor img{max-width:100%}footer span{margin-right:auto}dialog{border:0;border-radius:22px;padding:32px;max-width:min(430px,94vw);color:inherit;background:#f7f4fb}dialog::backdrop{background:#291c424d}#error,#delete,#remove{color:#994b63}#view{background:#c1aed4;padding:2%}a{color:#674298}button:disabled{opacity:.5}
+@media(max-width:780px){body{display:block}aside{position:static;height:auto;gap:5px;padding:12px}aside h2{margin:0}#list{max-height:130px;flex:auto}#paper,#view{margin:10px}header{height:auto;padding:12px}header button{flex:none}}
+aside{background:linear-gradient(#eee6f9ee,#f6f0faed),url(/assets/cream-paint-background.webp) center/cover}
+aside>a{font-size:13px;text-decoration:none;padding-left:10px}
+.transfer{display:flex;justify-content:space-between;font-size:13px}
+#account{background:#fffa;color:#583a76}
+#list{font-size:13px;color:#706180}
+#list button{font-size:15px;color:#3b284f}
+#key{border:1px solid #ccbadd}
+.ql-container.ql-snow{height:auto}
+#editor .ql-editor{overflow-wrap:anywhere}
+@media(max-width:780px){
+aside{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+aside h2{font-size:17px;gap:4px}aside>a{text-align:right}
+#list,nav{grid-column:1/-1}
+#list{max-height:90px}
+.transfer button,#account,footer button{font-size:12px;padding:7px}
+#title{font-size:25px}#paper{padding:18px}
+.ql-toolbar.ql-snow .ql-formats{margin-right:4px}
+}
