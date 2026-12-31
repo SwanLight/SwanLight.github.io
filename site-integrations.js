@@ -26,7 +26,7 @@ export const SITE_INTEGRATIONS = {
   analytics: {
     umamiWebsiteId: '',  // 例如: 'a1b2c3d4-5678-90ab-cdef-1234567890ab'
     umamiScriptUrl: 'https://cloud.umami.is/script.js',
-    gaMeasurementId: ''  // 例如: 'G-XXXXXXXXXX'
+    gaMeasurementId: 'G-2J574EE54D'  // 例如: 'G-XXXXXXXXXX'
   }
 };
 
