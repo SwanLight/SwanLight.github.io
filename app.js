@@ -4,12 +4,12 @@ import {createLiquidGlass} from './liquid-glass.js';
 import {createPaintIntro} from './paint-intro.js';
 import {createPlanetScene,projectOrbit,projectSinglePlanet,planetPalettes} from './planet-scene.js';
 const worlds=[
-  {id:'research',title:'Research',blurb:'Compliant mechanisms, dexterous hands, manipulation data collection, and tactile sensing.'},
-  {id:'projects',title:'Projects',blurb:'Devices, prototypes, and ongoing work.'},
-  {id:'art',title:'Art & Design',blurb:'Visual explorations and creative practice.'},
-  {id:'journal',title:'Notes',blurb:'Ideas, observations, and work in progress.'},
-  {id:'photography',title:'Photography',blurb:'Light, places, and everyday encounters.'},
-  {id:'about',title:'About',blurb:'I am Haoyang Li, a Ph.D. student jointly trained by Zhejiang University and Zhongguancun Academy, and an intern at Galbot. My research interests include compliant mechanisms, dexterous hands and their data collection devices, dexterous manipulation, and tactile sensors.'}
+  {id:'research',title:'Research',lines:['To follow knowledge like a sinking star,','Beyond the utmost bound of human thought.'],author:'Alfred, Lord Tennyson'},
+  {id:'projects',title:'Projects',lines:['The Possible’s slow fuse is lit','By the Imagination.'],author:'Emily Dickinson'},
+  {id:'art',title:'Art & Design',lines:['I have spread my dreams under your feet;','Tread softly because you tread on my dreams.'],author:'W. B. Yeats'},
+  {id:'journal',title:'Notes',lines:['Time is but the stream I go a-fishing in.'],author:'Henry David Thoreau'},
+  {id:'photography',title:'Photography',lines:['Hold Infinity in the palm of your hand','And Eternity in an hour.'],author:'William Blake'},
+  {id:'about',title:'About',lines:['Missing me one place search another,','I stop somewhere waiting for you.'],author:'Walt Whitman',email:'haoyangli12138@163.com'}
 ];
 const $=s=>document.querySelector(s);
 const stage=$('.orbit-stage');
@@ -82,7 +82,27 @@ function showRoute(){
   $('#subpage').classList.toggle('reading',!!postId);
   $('.back-link').href=postId?'#'+id:'#';
   if(isPage)showPosts(id);
-  if(isPage){const w=worlds[i];$('#subpage-title').textContent=w.title;$('#subpage-description').textContent=w.blurb;$('.subpage-planet').style.setProperty('--planet-color',planetPalettes[i][0]);$('.subpage-planet').dataset.id=w.id;$('.empty-note').hidden=id==='about';const next=worlds[(i+1)%worlds.length];$('#next-world').href='#'+next.id;$('#next-world span').textContent=next.title;document.title=w.title+' · Haoyang Li';pageScene??=createPlanetScene($('.subpage-planet'));paintPagePlanet();}
+  if(isPage){
+    const w=worlds[i],desc=$('#subpage-description');
+    $('#subpage-title').textContent=w.title;
+    const quote=document.createElement('blockquote');
+    quote.className='epigraph-quote';
+    w.lines.forEach((line,idx)=>{if(idx)quote.append(document.createElement('br'));quote.append(document.createTextNode(line));});
+    const cite=document.createElement('cite');
+    cite.className='epigraph-author';
+    cite.textContent='— '+w.author;
+    const nodes=[quote,cite];
+    if(w.email){
+      const contact=document.createElement('p');
+      contact.className='subpage-contact';
+      const mail=document.createElement('a');
+      mail.href='mailto:'+w.email;mail.textContent=w.email;
+      contact.append(mail);
+      nodes.push(contact);
+    }
+    desc.replaceChildren(...nodes);
+    $('.subpage-planet').style.setProperty('--planet-color',planetPalettes[i][0]);$('.subpage-planet').dataset.id=w.id;$('.empty-note').hidden=id==='about';const next=worlds[(i+1)%worlds.length];$('#next-world').href='#'+next.id;$('#next-world span').textContent=next.title;document.title=w.title+' · Haoyang Li';pageScene??=createPlanetScene($('.subpage-planet'));paintPagePlanet();
+  }
   else{document.title='Haoyang Li · SWAN Lab';requestAnimationFrame(()=>{stageW=stage.clientWidth;stageH=stage.clientHeight;paintFrame();});}
   if(route!==location.hash&&id!=='universe'){window.scrollTo({top:0,behavior:'instant'});if(isPage){$('#subpage-title').setAttribute('tabindex','-1');$('#subpage-title').focus({preventScroll:true});}}route=location.hash;
 }

@@ -128,7 +128,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .back-link { display: inline-block; padding: 10px 0; font-size: 13px; font-weight: 400; color: #6E5485; }
 .subpage-hero { display: flex; align-items: center; justify-content: space-between; gap: 35px; max-width: 960px; margin: 10px auto; }
 .subpage-heading h2 { margin: 12px 0 20px; font-size: 34px; line-height: 1.4; font-weight: 500; letter-spacing: -.6px; color: var(--yellow); }
-.subpage-heading p { font-size: 14px; line-height: 1.9; max-width: 400px; color: #533C65; }
+.subpage-epigraph { max-width: 450px; }
+.epigraph-quote { margin: 0; font: italic 400 16.5px/1.8 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif; letter-spacing: .01em; color: #462F59; }
+.epigraph-author { display: block; margin-top: 10px; font: normal 400 12px/1.5 var(--sans); letter-spacing: .04em; color: #6B527F; }
+.subpage-contact { margin: 22px 0 0; font: 400 14px/1.6 var(--sans); color: #462F59; }
+.subpage-heading a { color: #392348; font-weight: 500; text-decoration: underline; text-decoration-color: #74568A55; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.subpage-heading a:hover { text-decoration-color: currentColor; }
 .subpage-planet { position: relative; width: 320px; aspect-ratio: 1; max-width: 40%; flex-shrink: 0; }
 .subpage-planet > .planet-visual { inset: 13%; }
 .subpage-planet[data-planet-renderer="webgl"] > .planet-visual { display: none; }
@@ -192,7 +197,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
   .subpage-hero { flex-direction: column-reverse; gap: 0; text-align: center; margin-top: 0; }
   .subpage-planet { width: 220px; max-width: 80%; }
   .subpage-heading h2 { font-size: 27px; margin: 0 0 15px; }
-  .subpage-heading p { font-size: 13px; }
+  .subpage-epigraph { max-width: 100%; }
+  .epigraph-quote { font-size: 15px; line-height: 1.75; }
+  .epigraph-author { font-size: 11.5px; margin-top: 8px; }
+  .subpage-contact { margin-top: 18px; font-size: 13.5px; }
   .empty-note { margin: 35px 0 60px; }
   .next-world { font-size: 13px; }
   .back-link { font-size: 12px; }
