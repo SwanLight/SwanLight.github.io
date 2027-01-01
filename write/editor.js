@@ -25,6 +25,7 @@ for(const el of document.querySelectorAll('.ql-toolbar button')){
 }
 let id,date,sha,drafts=[],live=[],connected=false,online=false,timer,dirty=false,chain=Promise.resolve(),version=0;
 const run=fn=>async()=>{try{await fn()}catch(e){status(e.message)}};
+const sectionName=v=>[...$('section').options].find(o=>o.value===v)?.textContent||v;
 function snapshot(){
   return {id,date,sha,section:$('section').value,title:$('title').value,delta:q.getContents(),html:q.getSemanticHTML(),updated:Date.now()};
 }
@@ -36,7 +37,7 @@ function render(){
   if(!rows.length)$('list').textContent=$('search').value?'没有匹配的文章':online?'还没有发布文章':'写作时会自动保存到此浏览器';
   for(const p of rows){
     const b=document.createElement('button'),s=document.createElement('small');
-    b.textContent=p.title||'未命名';s.textContent=($('section').querySelector('option[value="'+p.section+'"]')?.textContent||'文章')+' · '+new Date(p.updated||p.date).toLocaleDateString();b.append(s);
+    b.textContent=p.title||'未命名';s.textContent=(sectionName(p.section)||'文章')+' · '+new Date(p.updated||p.date).toLocaleDateString();b.append(s);
     b.setAttribute('aria-pressed',p.id===id);
     b.onclick=run(async()=>{
       await save();
@@ -103,7 +104,7 @@ for(const action of ['publish','remove'])$(action).onclick=run(async()=>{
   const p=snapshot();
   if(action==='publish'&&new Blob([p.html]).size>5000000)return status('单篇请控制在 5 MB 内，可减少图片后再发布');
   if(action==='publish'&&(!p.title.trim()||(!q.getText().trim()&&!p.html.includes('<img'))))return status('请填写标题和正文');
-  if(!confirm(action==='remove'?'从主页下线并保留草稿？Git 历史仍保留原文。':'公开发布到 '+p.section+'？文章和图片将进入公开 Git 历史。'))return;
+  if(!confirm(action==='remove'?'从主页下线并保留草稿？Git 历史仍保留原文。':'公开发布到 '+sectionName(p.section)+'？文章和图片将进入公开 Git 历史。'))return;
   document.body.inert=true;status('正在提交…');
   try{
     const result=await submit(p,action==='remove');
