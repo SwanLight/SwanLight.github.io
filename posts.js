@@ -197,14 +197,14 @@ export function article(post){
     el.parentElement.after(a)
   }
   for(const audio of body.querySelectorAll('audio')){
-    if(!mediaRef(audio.getAttribute('src'))&&!/^data:audio\/(mpeg|mp3|m4a|mp4|aac|webm|ogg|wav|x-wav|x-m4a|flac);base64,/i.test(audio.getAttribute('src')||''))audio.remove()
+    if(!mediaRef(audio.getAttribute('src'))&&!/^data:audio\/(mpeg|mp3|m4a|mp4|aac|webm|ogg|wav|x-wav|x-m4a|flac|x-flac|opus|aiff|x-aiff);base64,/i.test(audio.getAttribute('src')||''))audio.remove()
     else {audio.controls=true;audio.preload='metadata'}
   }
   for(const clip of body.querySelectorAll('video')){
     const cover=posters[Number(clip.dataset.cover)-1]||''
     if(/^data:image\/(jpeg|webp);base64,[\w+/=]+$/.test(cover))clip.poster=cover
     clip.removeAttribute('data-cover')
-    if(!mediaRef(clip.getAttribute('src'))&&!/^data:video\/(mp4|webm|ogg|quicktime|x-m4v);base64,/i.test(clip.getAttribute('src')||''))clip.remove()
+    if(!mediaRef(clip.getAttribute('src'))&&!/^data:video\/(mp4|webm|ogg|quicktime|x-m4v|x-matroska|matroska);base64,/i.test(clip.getAttribute('src')||''))clip.remove()
     else {clip.controls=true;clip.playsInline=true;clip.preload='metadata'}
   }
   styleMedia(body)
