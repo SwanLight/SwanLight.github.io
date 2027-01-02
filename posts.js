@@ -6,6 +6,65 @@ const LANG_LABELS={
   plain:'Code',python:'Python',cpp:'C / C++',javascript:'JavaScript',typescript:'TypeScript',
   bash:'Shell',rust:'Rust',json:'JSON',latex:'LaTeX',html:'HTML',css:'CSS'
 }
+const AUTHOR_TONES=['#7d5ba6','#5d8cc7','#b76b83','#5b9b87','#b5814b','#7b729c']
+function safeHttps(value){
+  if(typeof value!=='string'||!value.trim())return ''
+  try{const u=new URL(value.trim());return u.protocol==='https:'&&!u.username&&!u.password?u.toString().slice(0,300):''}catch{return ''}
+}
+function cleanAuthors(list){
+  if(!Array.isArray(list))return []
+  const out=[],seen=new Set()
+  for(const item of list){
+    if(!item||typeof item!=='object')continue
+    const name=String(item.name||item.login||'').replace(/\s+/g,' ').trim().slice(0,60)
+    if(!name)continue
+    const login=typeof item.login==='string'&&/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(item.login.trim())?item.login.trim():''
+    const id=String(item.id||(login?'gh:'+login.toLowerCase():name.toLowerCase())).slice(0,80)
+    if(seen.has(id))continue
+    seen.add(id)
+    out.push({id,name,login,avatar:safeHttps(item.avatar),url:safeHttps(item.url)||(login?'https://github.com/'+login:'')})
+    if(out.length>=12)break
+  }
+  return out
+}
+function authorTone(seed=''){
+  let h=0;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0
+  return AUTHOR_TONES[h%AUTHOR_TONES.length]
+}
+function authorMono(name=''){
+  const s=String(name).trim()
+  if(!s)return '?'
+  if(/^[\u4e00-\u9fff]/.test(s))return s.slice(0,1)
+  const parts=s.split(/\s+/).filter(Boolean)
+  return parts.length>=2?(parts[0][0]+parts[parts.length-1][0]).toUpperCase():s.slice(0,2).toUpperCase()
+}
+function renderAuthorsRow(authors){
+  const wrap=document.createElement('div')
+  wrap.className='storyAuthors'
+  wrap.setAttribute('aria-label','作者')
+  for(const a of authors){
+    const item=a.url?document.createElement('a'):document.createElement('span')
+    item.className='storyAuthor'
+    if(a.url){item.href=a.url;item.target='_blank';item.rel='noopener noreferrer'}
+    const av=document.createElement('span')
+    av.className='storyAv'
+    av.style.setProperty('--av-bg',authorTone(a.id||a.name))
+    const mono=document.createElement('span')
+    mono.className='storyAvMono';mono.setAttribute('aria-hidden','true');mono.textContent=authorMono(a.name)
+    av.append(mono)
+    if(a.avatar){
+      const img=document.createElement('img')
+      img.src=a.avatar;img.alt='';img.width=22;img.height=22;img.loading='lazy';img.referrerPolicy='no-referrer'
+      img.onerror=()=>img.remove()
+      av.append(img)
+    }
+    const label=document.createElement('span')
+    label.className='storyAuthorName';label.textContent=a.name
+    item.append(av,label)
+    wrap.append(item)
+  }
+  return wrap
+}
 
 export function releaseRef(url){
   return typeof url==='string'&&/^https:\/\/github\.com\/SwanLight\/SwanLight\.github\.io\/releases\/download\/swan-([a-f0-9-]{36})\/\1\.[a-z0-9]+$/.test(url)
@@ -150,10 +209,17 @@ export function article(post){
   }
   styleMedia(body)
   box.append(title)
-  if(post.date){
-    const time=document.createElement('time')
-    time.className='publishedOn';time.dateTime=time.textContent=post.date.slice(0,10)
-    box.append(time)
+  const authors=cleanAuthors(post.authors)
+  if(post.date||authors.length){
+    const metaBar=document.createElement('div')
+    metaBar.className='storyMeta'
+    if(authors.length)metaBar.append(renderAuthorsRow(authors))
+    if(post.date){
+      const time=document.createElement('time')
+      time.className='publishedOn';time.dateTime=time.textContent=post.date.slice(0,10)
+      metaBar.append(time)
+    }
+    box.append(metaBar)
   }
   box.append(body)
   return box;
@@ -176,9 +242,18 @@ export async function showPosts(section){
     for(const post of list){
       if(id&&post.id!==id)continue;
       if(!id){
-        const link=document.createElement('a'),date=document.createElement('time');
+        const link=document.createElement('a'),date=document.createElement('time'),titleEl=document.createElement('span');
         link.className='story-link';link.href='#'+section+'/'+post.id;
-        date.textContent=post.date.slice(0,10);link.append(date,post.title);host.append(link);
+        date.textContent=post.date.slice(0,10);titleEl.className='story-link-title';titleEl.textContent=post.title;
+        link.append(date,titleEl);
+        const listAuthors=cleanAuthors(post.authors);
+        if(listAuthors.length){
+          const by=document.createElement('span');
+          by.className='story-link-authors';
+          by.textContent=listAuthors.map(a=>a.name).join(' · ');
+          link.append(by);
+        }
+        host.append(link);
       }else{
         let data=post;
         if(typeof data.html!=='string'){
