@@ -12,7 +12,9 @@
 .story div h2{font-size:1.46em;line-height:1.4;letter-spacing:-.025em;margin:1.05em 0 .36em}
 .story div h3{font-size:1.22em;line-height:1.46;letter-spacing:-.018em;margin:.9em 0 .3em}
 .story div h4{font-size:1.06em;line-height:1.52;letter-spacing:-.01em;margin:.78em 0 .25em}
-.story div p{margin:0 0 .46em}
+.story div p{margin:0 0 .85em}
+.story div td p{margin:0 0 .28em}
+.story div td p:last-child{margin-bottom:0}
 .story img{max-width:100%;border-radius:12px;cursor:zoom-in}
 .story a,.ql-editor a{color:#66419a;text-decoration:underline;text-decoration-color:#7a52b355;text-underline-offset:3px;transition:color .16s,text-decoration-color .16s}
 .story a:hover,.ql-editor a:hover{color:#4e2c80;text-decoration-color:currentColor}
