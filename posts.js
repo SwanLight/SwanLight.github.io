@@ -106,7 +106,26 @@ export function playerCard(url){
   return el
 }
 export function mediaRef(url){
-  return releaseRef(url)||typeof url==='string'&&/^\/media\/[a-f0-9-]{36}\.[a-z0-9]+$/.test(url)
+  return releaseRef(url)||typeof url==='string'&&/^\/(?:media|uploads\/docs)\/[a-f0-9-]{36}\.[a-z0-9]+$/.test(url)
+}
+
+const PREVIEW_KIND_MAP={
+  pdf:'pdf',docx:'docx',xlsx:'xlsx',pptx:'pptx',csv:'csv',tsv:'csv',ipynb:'ipynb',md:'md',markdown:'md',
+  stl:'model3d',obj:'model3d',zip:'zip',
+  txt:'code',log:'code',json:'code',yaml:'code',yml:'code',toml:'code',xml:'code',tex:'code',bib:'code',
+  py:'code',c:'code',cpp:'code',cc:'code',cxx:'code',h:'code',hpp:'code',js:'code',mjs:'code',cjs:'code',
+  ts:'code',tsx:'code',jsx:'code',rs:'code',go:'code',java:'code',kt:'code',swift:'code',
+  sh:'code',bash:'code',zsh:'code',css:'code',scss:'code',html:'code',htm:'code',sql:'code',
+  urdf:'code',xacro:'code',cmake:'code',ini:'code',cfg:'code',conf:'code',r:'code',m:'code',jl:'code'
+}
+function docPreviewKind(name=''){
+  const m=String(name).toLowerCase().match(/\.([a-z0-9]{1,10})$/)
+  return m?PREVIEW_KIND_MAP[m[1]]||null:null
+}
+let previewModPromise=null
+function loadPreviewEngine(){
+  if(!previewModPromise)previewModPromise=import(new URL('./vendor/file-preview.js',import.meta.url).href)
+  return previewModPromise
 }
 
 function openStoryLightbox(src,alt=''){
@@ -299,22 +318,13 @@ export function attachmentCard(node){
   const ref=raw&&mediaRef(raw[2])?raw:null
   const size=ref?Number(ref[1]):Math.max(0,Math.floor(data.length*3/4)-(data.endsWith('==')?2:data.endsWith('=')?1:0))
   const label=size<1024?size+' B':size<1048576?(size/1024).toFixed(1)+' KB':(size/1048576).toFixed(2)+' MB'
-  const card=document.createElement('button')
-  card.type='button'
-  card.className='fileCard'
-  card.setAttribute('aria-label','下载 '+name)
-  card.title='下载 '+name
-  card.innerHTML='<span></span><b></b><small></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>'
-  card.firstChild.textContent=(name.match(/\.([a-z0-9]{1,6})$/i)?.[1]||'FILE').toUpperCase()
-  card.querySelector('b').textContent=name
-  card.querySelector('small').textContent=label
-  card.onmousedown=e=>e.preventDefault()
-  card.onclick=e=>{
-    e.preventDefault()
-    e.stopPropagation()
+  const ext=(name.match(/\.([a-z0-9]{1,8})$/i)?.[1]||'FILE').toUpperCase()
+  const kind=docPreviewKind(name)
+
+  const triggerDownload=()=>{
     try{
       if(ref){
-        const a=document.createElement('a');a.href=ref[2];a.download=name;a.click();return
+        const a=document.createElement('a');a.href=ref[2];a.download=name;a.click();return true
       }
       const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
       const a=document.createElement('a')
@@ -322,7 +332,70 @@ export function attachmentCard(node){
       a.download=name
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-    }catch{card.querySelector('small').textContent='文件数据损坏'}
+      return true
+    }catch{return false}
   }
+
+  if(!kind){
+    const card=document.createElement('button')
+    card.type='button'
+    card.className='fileCard'
+    card.setAttribute('aria-label','下载 '+name)
+    card.title='下载 '+name
+    card.innerHTML='<span></span><b></b><small></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>'
+    card.firstChild.textContent=ext.slice(0,6)
+    card.querySelector('b').textContent=name
+    card.querySelector('small').textContent=label
+    card.onmousedown=e=>e.preventDefault()
+    card.onclick=e=>{
+      e.preventDefault();e.stopPropagation()
+      if(!triggerDownload())card.querySelector('small').textContent='文件数据损坏'
+    }
+    return card
+  }
+
+  const card=document.createElement('div')
+  card.className='docCard docKind-'+kind
+  card.setAttribute('contenteditable','false')
+  card.innerHTML=
+    '<div class="docBar">'+
+      '<span class="docBadge"></span>'+
+      '<div class="docHeadInfo"><b class="docName"></b><small class="docSub"><span class="docSize"></span><span class="docMeta"></span></small></div>'+
+      '<div class="docTools"></div>'+
+      '<div class="docActs">'+
+        '<button type="button" class="docActBtn" data-act="toggle" aria-expanded="true">收起</button>'+
+        '<button type="button" class="docActBtn" data-act="full" aria-label="全屏阅读" title="全屏阅读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>'+
+        '<button type="button" class="docActBtn" data-act="download" aria-label="下载文件" title="下载文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="docBody"></div>'
+  card.querySelector('.docBadge').textContent=ext.slice(0,6)
+  card.querySelector('.docName').textContent=name
+  card.querySelector('.docSize').textContent=label
+  card.addEventListener('mousedown',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()})
+  card.querySelector('[data-act="download"]').onclick=e=>{e.preventDefault();e.stopPropagation();triggerDownload()}
+
+  const loadBytes=async()=>{
+    if(ref){
+      const res=await fetch(ref[2])
+      if(!res.ok)throw Error('文件拉取失败（HTTP '+res.status+'）')
+      return new Uint8Array(await res.arrayBuffer())
+    }
+    return Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+  }
+
+  queueMicrotask(()=>{
+    if(!card.isConnected)return
+    loadPreviewEngine().then(mod=>{
+      if(!card.isConnected)return
+      mod.mountPreview({
+        card,name,kind,loadBytes,download:triggerDownload,
+        isExternalRelease:Boolean(ref&&releaseRef(ref[2]))
+      })
+    }).catch(()=>{
+      const body=card.querySelector('.docBody')
+      if(body)body.innerHTML='<div class="docNotice">预览模块未能加载，请点击右上角下载查看。</div>'
+    })
+  })
   return card
 }
